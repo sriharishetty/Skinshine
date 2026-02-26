@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo-section">
+        <img src="logo.jpg.jpeg" alt="Clinic Logo">
+        <h2>Skin Shine Dermatology & Hair Transplant Clinic Admin Dashboard</h2>
+    </div>
+
+    <div class="actions">
+        <button onclick="toggleDarkMode()">🌙 Dark Mode</button>
+        <button onclick="exportToExcel()">📥 Export</button>
+        <button onclick="logout()" class="logout-btn">Logout</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="stats">
+        <div class="card">
+            <h3>Total Appointments</h3>
+            <p id="totalCount">0</p>
+        </div>
+    </div>
+
+    <div class="filters">
+        <input type="text" id="searchInput" placeholder="Search by name..." onkeyup="filterTable()">
+        <input type="date" id="dateFilter" onchange="filterByDate()">
+    </div>
+
+    <table id="appointmentTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+</div>
+
+<script>
+
+let appointments = [];
+
+async function loadAppointments() {
+    const response = await fetch("/appointments");
+    appointments = await response.json();
+    renderTable(appointments);
+}
+
+function renderTable(data) {
+    const tableBody = document.querySelector("#appointmentTable tbody");
+    const totalCount = document.getElementById("totalCount");
+
+    tableBody.innerHTML = "";
+    totalCount.innerText = data.length;
+
+    data.forEach(item => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.phone}</td>
+            <td>${item.service}</td>
+            <td>${item.date}</td>
+            <td><button onclick="deleteAppointment('${item._id}')" class="delete-btn">Delete</button></td>
+        `;
+
+        tableBody.appendChild(row);
+    });
+}
+
+async function deleteAppointment(id) {
+    if(confirm("Delete this appointment?")) {
+        await fetch("/delete/" + id, { method: "DELETE" });
+        loadAppointments();
+    }
+}
+
+function filterTable() {
+    const searchValue = document.getElementById("searchInput").value.toLowerCase();
+
+    const filtered = appointments.filter(item =>
+        item.name.toLowerCase().includes(searchValue)
+    );
+
+    renderTable(filtered);
+}
+
+function filterByDate() {
+    const selectedDate = document.getElementById("dateFilter").value;
+
+    if (!selectedDate) {
+        renderTable(appointments);
+        return;
+    }
+
+    const filtered = appointments.filter(item =>
+        item.date === selectedDate
+    );
+
+    renderTable(filtered);
+}
+
+function exportToExcel() {
+    let csv = "Name,Phone,Service,Date\n";
+
+    appointments.forEach(item => {
+        csv += `${item.name},${item.phone},${item.service},${item.date}\n`;
+    });
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "appointments.csv";
+    a.click();
+}
+
+function toggleDarkMode() {
+    document.body.classList.toggle("dark");
+}
+
+function logout() {
+    localStorage.removeItem("token");
+    window.location.href = "login.html";
+}
+
+loadAppointments();
+
+</script>
+
+</body>
+</html>
