@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Skin Shine Dermatology & Hair Transplant Clinic</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -15,12 +16,14 @@
         <h2>Skin Shine Dermatology & Hair Transplant Clinic</h2>
     </div>
 
-    <nav>
+    <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+
+    <nav id="navMenu">
         <a href="#">Home</a>
         <a href="#services">Services</a>
         <a href="#appointment">Appointment</a>
         <a href="#contact">Contact</a>
-        <a href="#appointment" class="nav-btn">About Us</a>
+        <!-- <a href="#appointment" class="nav-btn">About Us</a> -->
     </nav>
 </header>
 
@@ -134,8 +137,8 @@
             <h4>Contact Us</h4>
             <p>📍XXXXXXXXXXXXXXXX</p>
             <p>📞XXXXXXXXXXXXXXXX</p>
-            <p>📧XXXXXXXXXXXXXXXX</p>
-            <p>🕒XXXXXXXXXXXXXXXX</p>
+            <p>📧 XXXXXXXXXXXXXXXX</p>
+            <p>🕒 XXXXXXXXXXXXXXXX</p>
         </div>
 
     </div>
@@ -147,6 +150,9 @@
 </footer>
 
 <script>
+function toggleMenu() {
+    document.getElementById("navMenu").classList.toggle("active");
+}
 document.getElementById("appointmentForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
